@@ -1,0 +1,8 @@
+{
+  "name": "Almaty Green Atlas",
+  "description": "Интерактивная ГИС-карта парков, скверов и пешеходной доступности зелёных зон Алматы (500–700 м) с экспортом двух PNG-карт.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
