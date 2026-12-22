@@ -32,7 +32,7 @@ interface RectBox {
   y2: number;
 }
 
-/** Lightweight spatial label collision guard so text never overlaps on maps */
+// проверка пересечения подписей
 class LabelPlacer {
   private boxes: RectBox[] = [];
 
@@ -113,7 +113,7 @@ function getRequiredTiles(
   return { tileZoom, tiles };
 }
 
-/** Rich procedural Almaty topographic/urban basemap fallback */
+// резервная векторная подложка Алматы
 function drawProceduralAlmatyBasemap(
   ctx: CanvasRenderingContext2D,
   viewport: ViewportState,
@@ -187,7 +187,7 @@ function drawProceduralAlmatyBasemap(
   ctx.restore();
 }
 
-/** Composite live CORS-enabled basemap tiles (Esri World Imagery / Esri World Street Map) */
+// тайлы Esri (спутник или схема улиц)
 function drawBasemapTiles(
   ctx: CanvasRenderingContext2D,
   viewport: ViewportState,
@@ -223,10 +223,7 @@ function drawBasemapTiles(
   return loadedCount;
 }
 
-/**
- * Architectural figure-ground focus veil: gently dims everything outside Almaty's
- * city boundary so the viewer's eye immediately locks onto Almaty's contour.
- */
+// затемняем все за границей города
 function drawOutsideCityVeil(
   ctx: CanvasRenderingContext2D,
   viewport: ViewportState,
@@ -250,7 +247,7 @@ function drawOutsideCityVeil(
   ctx.restore();
 }
 
-/** Draw Almaty rivers, Sairan Lake, and major arterial roads */
+// реки, Сайран и крупные проспекты
 function drawAlmatyInfrastructure(
   ctx: CanvasRenderingContext2D,
   viewport: ViewportState,
@@ -333,10 +330,7 @@ function drawAlmatyInfrastructure(
   }
 }
 
-/**
- * Draw crisp walking accessibility isochrone field with subtle topological contour lines
- * right at nearMeters (500 m) and midMeters (700 m), clipped cleanly to Almaty's boundary.
- */
+// изолинии 500 м и 700 м по границе города
 function drawAccessibilityField(
   ctx: CanvasRenderingContext2D,
   parks: ParkItem[],
@@ -415,7 +409,7 @@ function drawAccessibilityField(
       const distMeters = Math.max(0, minDistPx * metersPerGridPx);
       let [r, g, b, a] = accessibilityColorRGBA(distMeters, nearM, midM, farM, style, alpha);
 
-      // Subtle architectural contour lines at 500m & 700m (extra delicate in smooth gradient mode)
+      // контуры 500 и 700 м
       const contourBlend = style === 'gradient' ? 0.24 : 0.44;
       if (Math.abs(distMeters - nearM) <= contourHalfBand) {
         r = Math.round(r * (1 - contourBlend) + 250 * contourBlend);
@@ -452,7 +446,7 @@ function drawAccessibilityField(
   ctx.restore();
 }
 
-/** Refined botanical park pin (crisp white disc, emerald rim, miniature pine icon) */
+// иконка парка
 function drawParkMarker(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -494,7 +488,7 @@ function drawParkMarker(
   ctx.restore();
 }
 
-/** Draw clean architectural Top-Left Title Plaque paired with North Arrow */
+// плашка заголовка и стрелка севера
 function drawTitleAndNorthPlaque(
   ctx: CanvasRenderingContext2D,
   config: MapRenderConfig,
@@ -602,7 +596,7 @@ function drawTitleAndNorthPlaque(
   placer.reserve(x, y, plaqueW, plaqueH, 10 * uiScale);
 }
 
-/** Compact North Arrow alone for narrow mobile viewports */
+// стрелка севера для узкого экрана
 function drawCompactNorthArrow(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -637,7 +631,7 @@ function drawCompactNorthArrow(
   ctx.restore();
 }
 
-/** Draw calibrated metric scale bar in bottom-left */
+// масштабная линейка
 function drawScaleBar(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -701,7 +695,7 @@ function drawScaleBar(
   placer.reserve(x, y - boxH, boxW, boxH, 8 * uiScale);
 }
 
-/** Publication-grade Legend Card in top-right with miniature proportional bar chart */
+// карточка легенды с мини-графиком
 function drawLegendBox(
   ctx: CanvasRenderingContext2D,
   width: number,
@@ -857,7 +851,7 @@ function drawLegendBox(
         cy += Math.round(20 * uiScale);
       }
     } else {
-      // Rich smooth gradient ramp matching exact multi-stop distance shader
+      // градиентная шкала
       const barGradH = Math.round(15 * uiScale);
       const grad = ctx.createLinearGradient(lx, 0, lx + innerW, 0);
       grad.addColorStop(0, '#06843e');
@@ -1045,7 +1039,7 @@ function drawLegendBox(
   placer.reserve(x, y, boxW, boxH, 10 * uiScale);
 }
 
-/** Main unified GIS Canvas Renderer for interactive viewports & high-res PNG exports */
+// основной рендер карты (канвас и PNG экспорт)
 export function renderAlmatyMap(
   ctx: CanvasRenderingContext2D,
   width: number,
@@ -1199,7 +1193,7 @@ export function renderAlmatyMap(
   }
   ctx.restore();
 
-  // 8. Reserve Chrome Areas in LabelPlacer BEFORE placing map labels so zero labels hide under UI
+  // резервируем зоны интерфейса, чтоб подписи не залезали под них
   const isCompactViewport = !isExport && width < 560;
   if (!isCompactViewport) {
     drawTitleAndNorthPlaque(ctx, config, stats, uiScale, isDark, placer);
@@ -1245,7 +1239,7 @@ export function renderAlmatyMap(
     placer.reserve(capX, capY, capW, capH, 6 * uiScale);
   }
 
-  // 9. Focus radius circles for hovered or selected park (like 2GIS highlight!)
+  // радиус при наведении/выборе парка
   const focusParkId = config.hoveredParkId || config.selectedParkId;
   if (focusParkId) {
     const fp = parks.find((p) => p.id === focusParkId);
@@ -1307,7 +1301,7 @@ export function renderAlmatyMap(
     }
   }
 
-  // 11. District labels (clean pill-free architectural typography with crisp halo)
+  // подписи районов
   if (config.showDistrictLabels) {
     const isKz = config.language === 'kz';
     const useLightText = isDark || config.variant === 'accessibility';
@@ -1349,7 +1343,7 @@ export function renderAlmatyMap(
     }
   }
 
-  // 12. Collision-free iconic anchor park labels (so viewer immediately recognizes key Almaty parks!)
+  // подписи крупных парков-ориентиров
   const showAnchorLabels =
     config.showParkLabels || (config.variant === 'raw' && !isCompactViewport);
 
@@ -1401,7 +1395,7 @@ export function renderAlmatyMap(
     }
   }
 
-  // 13. Sparse, collision-free Almaty orientation labels (key avenues, Airport, Zailiyskiy Alatau)
+  // ориентиры: аэропорт, горы, проспекты
   if (!isCompactViewport) {
     const isKz = config.language === 'kz';
     const useLight = isDark || config.variant === 'accessibility';
@@ -1443,10 +1437,7 @@ export function renderAlmatyMap(
   return { loadedTiles };
 }
 
-/**
- * Generates a crisp, publication-ready high-resolution PNG Data URL
- * framed cleanly around the entire city of Almaty.
- */
+// экспорт PNG на весь город
 export async function generateHighResMapPng(
   parks: ParkItem[],
   config: MapRenderConfig,
@@ -1465,7 +1456,7 @@ export async function generateHighResMapPng(
     0.085
   );
 
-  // Shift center slightly right so the top-right Legend never covers eastern Medeu/Turksib
+  // сдвигаем чуть вправо, чтобы легенда не перекрывала Медеу/Турксиб
   const exportViewport: ViewportState = {
     ...viewport,
     centerLng: viewport.centerLng + 0.022,

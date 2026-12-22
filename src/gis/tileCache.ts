@@ -19,10 +19,10 @@ function notifyListeners() {
 
 function buildTileUrl(basemap: Exclude<BasemapStyle, 'vector'>, z: number, x: number, y: number): string {
   if (basemap === 'satellite') {
-    // Esri World Imagery sends Access-Control-Allow-Origin: * (safe for PNG canvas export)
+    // Esri World Imagery (CORS разрешен для экспорта PNG)
     return `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`;
   }
-  // Esri World Street Map sends Access-Control-Allow-Origin: * with crisp streets & zero watermarks
+  // Esri World Street Map (CORS разрешен, без водяных знаков)
   return `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`;
 }
 
@@ -60,11 +60,7 @@ export function getTileImage(
   return null;
 }
 
-/**
- * Preload all tiles needed for a high-res PNG export, waiting up to timeoutMs
- * so the exported PNG includes sharp satellite/street basemap tiles if reachable,
- * while gracefully falling back to our vector GIS basemap if offline.
- */
+// подгружаем тайлы перед экспортом PNG; если нет сети — останется векторная база
 export async function preloadTilesForViewport(
   basemap: BasemapStyle,
   tileCoords: { z: number; x: number; y: number }[],

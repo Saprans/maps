@@ -6,12 +6,7 @@ export const ALMATY_DEFAULT_VIEWPORT = {
   zoom: 11.45,
 };
 
-/**
- * Unified outer boundary of Almaty city (WGS84 [lat, lng] clockwise)
- * capturing Almaty's characteristic urban contour across all 8 districts:
- * Nauryzbay (SW), Alatau (NW), Zhetysu (N), Turksib/Airport (NE),
- * Medeu/Duman/foothills (E/SE), Bostandyk/foothills (S).
- */
+// внешний контур Алматы (WGS84, 8 районов)
 export const ALMATY_CITY_BOUNDARY: [number, number][] = [
   // Southwest (Nauryzbay foothills)
   [43.162, 76.798],
@@ -206,7 +201,7 @@ export const DISTRICT_BY_ID: Record<DistrictId, DistrictInfo> = ALMATY_DISTRICTS
   {} as Record<DistrictId, DistrictInfo>
 );
 
-/** Major Almaty arterial avenues and highways for vector GIS basemap & overlay clarity */
+// основные проспекты и трассы Алматы
 export const ALMATY_MAJOR_ROADS: MapRoad[] = [
   {
     name: 'пр. Аль-Фараби',
@@ -434,10 +429,7 @@ export const ALMATY_WATERWAYS: MapWater[] = [
   },
 ];
 
-/**
- * Iconic anchor green spaces shown with clean non-overlapping labels
- * on city-wide maps so viewers orient instantly without visual clutter.
- */
+// крупные парки-ориентиры с подписями на обзорной карте
 export const ANCHOR_PARK_IDS = new Set<string>([
   'bos-first-president',
   'bos-botanical',
@@ -462,7 +454,7 @@ export interface OrientationLabel {
   kind: 'road' | 'landmark' | 'nature';
 }
 
-/** Sparse, high-value Almaty orientation markers to help readers locate streets & zones immediately */
+// ключевые ориентиры (улицы, аэропорт, горы)
 export const ALMATY_ORIENTATION_LABELS: OrientationLabel[] = [
   { labelRu: 'пр. Аль-Фараби', labelKz: 'Әл-Фараби д-лы', lat: 43.214, lng: 76.915, kind: 'road' },
   { labelRu: 'пр. Абая', labelKz: 'Абай д-лы', lat: 43.240, lng: 76.885, kind: 'road' },

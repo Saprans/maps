@@ -82,7 +82,7 @@ export function metersPerPixel(lat: number, zoom: number): number {
   return (156543.03392 * Math.cos((lat * Math.PI) / 180)) / Math.pow(2, zoom);
 }
 
-/** Fast, high-accuracy metric distance in meters within Almaty (~<0.1% error vs Haversine) */
+// примерное расстояние в метрах по Алматы (погрешность <0.1% к гаверсинусу)
 export function distanceMeters(lat1: number, lng1: number, lat2: number, lng2: number): number {
   const dLat = (lat2 - lat1) * METERS_PER_DEG_LAT;
   const dLng = (lng2 - lng1) * METERS_PER_DEG_LNG_ALMATY;
@@ -115,7 +115,7 @@ export function nearestParkDistance(
   return { distanceMeters: minEdgeDist, nearestPark: nearest };
 }
 
-/** Standard ray-casting point-in-polygon check for [lat, lng] ring */
+// ray-casting проверка попадания точки в полигон
 export function isPointInPolygon(
   lat: number,
   lng: number,
@@ -135,7 +135,7 @@ export function isPointInPolygon(
   return inside;
 }
 
-/** Detect which Almaty district contains the point (falls back to nearest district center) */
+// определение района (fallback — ближайший центр)
 export function detectDistrictForPoint(lat: number, lng: number): DistrictId {
   for (const district of ALMATY_DISTRICTS) {
     if (isPointInPolygon(lat, lng, district.polygon)) {
@@ -188,17 +188,17 @@ export function accessibilityColorRGBA(
 
   if (style === 'discrete') {
     if (distMeters <= nearMeters) {
-      // Rich botanical emerald 0-500m (0-5 min) with gentle inner-to-edge tone
+      // 0..500 м (0–5 мин)
       const t = nearMeters > 0 ? Math.min(1, distMeters / nearMeters) : 0;
       return [lerp(14, 34, t), lerp(148, 185, t), lerp(76, 94, t), Math.min(245, Math.round(a * 1.04))];
     }
     if (distMeters <= midMeters) {
-      // Luminous fresh mint-lime 500-700m (5-10 min)
+      // 500..700 м (5–10 мин)
       const span = Math.max(1, midMeters - nearMeters);
       const t = Math.min(1, (distMeters - nearMeters) / span);
       return [lerp(116, 163, t), lerp(234, 238, t), lerp(148, 128, t), Math.round(a * 0.94)];
     }
-    // Red >700m (>10 min) with subtle depth darkening as distance increases (>1800m deeper crimson)
+    // >700 м (дефицит)
     const redT = Math.min(1, (distMeters - midMeters) / Math.max(400, farRedMeters - midMeters));
     return [
       lerp(228, 168, redT),
@@ -208,14 +208,7 @@ export function accessibilityColorRGBA(
     ];
   }
 
-  // Smooth continuous gradient mode ("чем ближе — тем зеленее, чем дальше — тем краснее")
-  // Multi-stop perceptual ramp:
-  // 0m: deep rich emerald (#067a3e)
-  // nearMeters (500m): vibrant leaf green (#22c55e)
-  // midMeters (700m): bright chartreuse-yellow (#d9e021)
-  // mid + 35% (~1150m): vivid tangerine orange (#f97316)
-  // mid + 70% (~1700m): strong scarlet red (#dc2626)
-  // >= farRedMeters (2200m+): deep dark crimson (#7f1019)
+  // градиент от зеленого к бордовому
   if (distMeters <= nearMeters) {
     const t = nearMeters > 0 ? Math.min(1, distMeters / nearMeters) : 0;
     return [
@@ -228,7 +221,7 @@ export function accessibilityColorRGBA(
   if (distMeters <= midMeters) {
     const span = Math.max(1, midMeters - nearMeters);
     const t = Math.min(1, (distMeters - nearMeters) / span);
-    // Vibrant green -> luminous yellow-lime -> golden yellow
+    // зеленый -> желтый
     return [
       lerp(46, 238, t),
       lerp(208, 204, t),
@@ -240,12 +233,12 @@ export function accessibilityColorRGBA(
   const t = Math.min(1, (distMeters - midMeters) / farSpan);
   if (t < 0.34) {
     const u = t / 0.34;
-    // Golden yellow -> vivid orange
+    // желтый -> оранжевый
     return [lerp(238, 249, u), lerp(204, 112, u), lerp(28, 22, u), a];
   }
   if (t < 0.68) {
     const u = (t - 0.34) / 0.34;
-    // Vivid orange -> strong scarlet red
+    // оранжевый -> красный
     return [
       lerp(249, 220, u),
       lerp(112, 34, u),
@@ -254,7 +247,7 @@ export function accessibilityColorRGBA(
     ];
   }
   const u = (t - 0.68) / 0.32;
-  // Strong scarlet red -> deep dark burgundy red (most underserved areas)
+  // красный -> бордовый
   return [
     lerp(220, 128, u),
     lerp(34, 14, u),
@@ -263,10 +256,7 @@ export function accessibilityColorRGBA(
   ];
 }
 
-/**
- * Computes deterministic city-wide and per-district walking accessibility coverage
- * by sampling a uniform geographic grid across Almaty's boundary.
- */
+// расчет охвата города и районов по равномерной сетке
 export function computeAlmatyCoverageStats(
   parks: ParkItem[],
   nearMeters: number,
@@ -362,7 +352,7 @@ export function computeAlmatyCoverageStats(
   };
 }
 
-/** Compute ideal viewport to fit a polygon cleanly inside canvas dimensions with padding */
+// подбор вьюпорта под полигон с отступами
 export function fitPolygonToViewport(
   polygon: [number, number][],
   width: number,

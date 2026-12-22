@@ -90,7 +90,7 @@ export function MapCanvasView({
     startViewport: viewport,
   });
 
-  // Track container dimensions cleanly
+  // размер контейнера
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
@@ -106,7 +106,7 @@ export function MapCanvasView({
     return () => ro.disconnect();
   }, []);
 
-  // Re-render smoothly whenever external tiles finish loading
+  // перерисовка при загрузке тайлов
   useEffect(() => {
     let timer: number | null = null;
     const unsub = subscribeTileUpdates(() => {
@@ -122,7 +122,7 @@ export function MapCanvasView({
     };
   }, []);
 
-  // Paint map canvas whenever viewport, parks, config, size, or tiles change
+  // рендер карты при изменении состояния
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
